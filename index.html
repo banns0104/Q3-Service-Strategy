@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>어바웃피싱 — 최소화 서비스 전략 2026</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#111827;--sub:#4b5563;--dim:#9ca3af;--line:#e5e7eb;--bg:#f9fafb;
+  --blue:#1d4ed8;--blue-light:#eff6ff;--blue-mid:#dbeafe;
+  --orange:#c2410c;--orange-light:#fff7ed;
+  --red:#b91c1c;--red-light:#fef2f2;
+  --green:#047857;--green-light:#ecfdf5;
+  --surface:#fff;
+}
+html,body{height:100%;font-family:'Pretendard',-apple-system,'Segoe UI',sans-serif;background:#1a1a1a;color:var(--ink);-webkit-font-smoothing:antialiased}
+.deck{height:100vh;display:flex;flex-direction:column}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.slide{width:100%;max-width:1100px;aspect-ratio:16/9;background:var(--surface);border-radius:4px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.35)}
+.slide.active{display:flex}
+.nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0;background:#111}
+.nav button{background:none;border:1px solid #444;color:#aaa;padding:6px 18px;border-radius:4px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s}
+.nav button:hover:not(:disabled){border-color:#888;color:#fff}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav .dots{display:flex;gap:4px}
+.nav .dot{width:7px;height:7px;border-radius:50%;background:#444;border:none;cursor:pointer;padding:0;transition:.15s}
+.nav .dot.on{background:#ddd;width:18px;border-radius:4px}
+
+.s-head{padding:40px 56px 0}
+.s-head h2{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.s-head p{font-size:14px;color:var(--sub);margin-top:4px}
+.s-body{flex:1;padding:20px 56px 12px;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.s-foot{display:flex;justify-content:space-between;padding:8px 56px;border-top:1px solid var(--line);font-size:11px;color:var(--dim)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+.grid53{display:grid;grid-template-columns:3fr 2fr;gap:28px}
+.card{border-radius:8px;padding:24px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:12px}
+.card-line{border-left:3px solid var(--blue);padding:12px 16px;background:var(--bg);border-radius:0 6px 6px 0;margin-bottom:8px}
+.card-line .label{font-size:11px;font-weight:700;margin-bottom:2px}
+.card-line .desc{font-size:13px;color:var(--sub);line-height:1.5}
+.metric{text-align:center}
+.metric .val{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.metric .lbl{font-size:11px;color:var(--sub);margin-top:2px}
+.point{display:flex;gap:8px;margin-bottom:8px;font-size:13px;line-height:1.55;color:var(--ink)}
+.point .mark{flex-shrink:0;width:16px;font-weight:700;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12px}
+table th{text-align:left;padding:8px 10px;font-weight:700;color:var(--ink);border-bottom:2px solid var(--ink)}
+table td{padding:7px 10px;border-bottom:1px solid var(--line);color:var(--sub)}
+table td.em{color:var(--ink);font-weight:700}
+table td.red{color:var(--red);font-weight:700}
+table td.grn{color:var(--green);font-weight:700}
+table td.org{color:var(--orange);font-weight:700}
+table td.blu{color:var(--blue);font-weight:700}
+.note{margin-top:16px;padding:12px 16px;background:var(--blue-light);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;font-size:12px;color:var(--sub);line-height:1.55}
+.note b{color:var(--ink)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--blue-light);color:var(--blue)}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.topline{padding:14px 20px;background:var(--ink);border-radius:6px;text-align:center;font-size:15px;font-weight:700;color:#fff;margin-bottom:16px}
+
+.title-slide{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:var(--surface);position:relative}
+.title-slide::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue)}
+.title-slide .kicker{font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:28px}
+.title-slide h1{font-size:48px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+.title-slide .sub{font-size:22px;font-weight:300;color:var(--sub);margin-top:8px}
+.title-slide .rule{width:48px;height:1px;background:var(--blue);margin:32px 0}
+.title-slide .desc{font-size:15px;color:var(--ink);line-height:1.7;text-align:center}
+.title-slide .meta{font-size:12px;color:var(--dim);margin-top:40px}
+
+.end-slide{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:var(--surface);position:relative;padding:40px 56px}
+.end-slide::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue)}
+
+.gantt-row{display:flex;align-items:center;height:26px;gap:10px}
+.gantt-label{width:240px;text-align:right;font-size:11px;flex-shrink:0;color:var(--sub)}
+.gantt-label.bold{color:var(--ink);font-weight:700}
+.gantt-track{flex:1;position:relative;height:18px;background:var(--bg);border-radius:3px}
+.gantt-bar{position:absolute;height:100%;border-radius:3px}
+
+/* Diagram styles */
+.flow-box{border-radius:8px;padding:16px;text-align:center;position:relative}
+.flow-arrow{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--dim);font-weight:300}
+.flow-arrow-down{display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--dim);padding:4px 0}
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage" id="stage"></div>
+  <div class="nav">
+    <button id="prev" onclick="go(-1)">Prev</button>
+    <div class="dots" id="dots"></div>
+    <button id="next" onclick="go(1)">Next</button>
+  </div>
+</div>
+
+<!-- s0: Title -->
+<template id="s0">
+<div class="title-slide">
+  <div class="kicker">Product Strategy 2026</div>
+  <h1>어바웃피싱</h1>
+  <div class="sub">최소화 서비스 전략</div>
+  <div class="rule"></div>
+  <div class="desc">예약 + 포인트맵 중심 통합 웹서비스 론칭<br>새 앱은 처음부터 다시 — 웹 + 앱 단일 코드베이스</div>
+  <div class="meta">2026.04 · 플랫폼 전략 회의 · CPO 서현일</div>
+</div>
+</template>
+
+<!-- s1: Executive Summary -->
+<template id="s1">
+<div class="s-head"><h2>Executive Summary</h2></div>
+<div class="s-body">
+  <div class="topline">예약+포인트맵 핵심에 집중, 광고 수익 모델로 전환하여 3분기 안에 최소화 서비스를 완성한다</div>
+  <div class="grid53">
+    <div>
+      <div class="card-line" style="border-color:var(--red)"><div class="label" style="color:var(--red)">문제</div><div class="desc" style="font-size:14px;line-height:1.6">커머스 13.4억 매출 목표이나 공헌이익 291만원(0.2%). 매출원가 10.7억 + 물류 1.2억 + 광고 1.5억이 매출을 전부 잡아먹는 구조.</div></div>
+      <div class="card-line" style="border-color:var(--green)"><div class="label" style="color:var(--green)">기회</div><div class="desc" style="font-size:14px;line-height:1.6">예약+광고 매출 9.1억 목표, 공헌이익 5.4억(58.8%). 같은 회사에서 수익 차이 180배. 광고 매출 5.4억이 핵심.</div></div>
+      <div class="card-line" style="border-color:var(--blue)"><div class="label" style="color:var(--blue)">전략</div><div class="desc" style="font-size:14px;line-height:1.6">예약+포인트맵 통합 웹서비스 구축. 새 앱은 처음부터 리빌딩. 기존 서비스는 유지하지 않음.</div></div>
+      <div class="card-line"><div class="label">실행</div><div class="desc" style="font-size:14px;line-height:1.6">Q2 선행과제 + 사전작업 → Q3 본격 착수 + 광고 론칭(7월) → Q3 내 최소화 서비스 완성.</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:center">
+      <div class="metric"><div class="val" style="color:var(--ink);font-size:34px">13.4억</div><div class="lbl" style="font-size:12px">커머스 매출 목표</div></div>
+      <div class="metric"><div class="val" style="color:var(--red);font-size:34px">291만</div><div class="lbl" style="font-size:12px">커머스 공헌이익</div></div>
+      <div class="metric"><div class="val" style="color:var(--ink);font-size:34px">9.1억</div><div class="lbl" style="font-size:12px">예약+광고 매출 목표</div></div>
+      <div class="metric"><div class="val" style="color:var(--green);font-size:34px">5.4억</div><div class="lbl" style="font-size:12px">예약+광고 공헌이익</div></div>
+      <div class="metric"><div class="val" style="color:var(--ink);font-size:34px">89K</div><div class="lbl" style="font-size:12px">2026.3 MAU</div></div>
+      <div class="metric"><div class="val" style="color:var(--ink);font-size:34px">741척</div><div class="lbl" style="font-size:12px">등록 선박</div></div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>2 / 17</span></div>
+</template>
+
+<!-- s2: 같은 회사, 두 개의 사업 -->
+<template id="s2">
+<div class="s-head"><h2>같은 회사, 두 개의 사업</h2><p>2026 사업계획 기준 · 플랫폼사업팀(커머스) vs 얼라이언스사업팀(예약+광고)</p></div>
+<div class="s-body">
+  <div class="topline">커머스 13.4억 매출 → 291만 &nbsp;|&nbsp; 예약+광고 9.1억 매출 → 5.4억 &nbsp;|&nbsp; <span style="color:#fbbf24;font-weight:800">수익 차이 180배</span></div>
+  <div class="grid2">
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <h3 style="color:var(--ink)">플랫폼사업팀 — 커머스</h3>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span style="font-size:28px;font-weight:800;color:var(--ink)">13.4억</span><span style="font-size:12px;color:var(--sub)">매출 목표(-VAT)</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px"><span style="font-size:22px;font-weight:700;color:var(--sub)">10.7억</span><span style="font-size:12px;color:var(--sub)">매출원가 (79.8%)</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px"><span style="font-size:22px;font-weight:700;color:var(--sub)">2.7억</span><span style="font-size:12px;color:var(--sub)">매출이익 (20.2%)</span></div>
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px">- 물류비 1.2억 - 광고비 1.5억</div>
+      <div style="height:1px;background:var(--line);margin:10px 0"></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:32px;font-weight:800;color:var(--red)">291만</span><span style="font-size:12px;font-weight:700;color:var(--red)">공헌이익 (0.2%)</span></div>
+    </div>
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <h3 style="color:var(--ink)">얼라이언스사업팀 — 예약 + 광고</h3>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span style="font-size:28px;font-weight:800;color:var(--ink)">9.1억</span><span style="font-size:12px;color:var(--sub)">총 매출 목표</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px"><span style="font-size:22px;font-weight:700;color:var(--sub)">5.4억</span><span style="font-size:12px;color:var(--sub)">광고 매출 (7월~)</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px"><span style="font-size:22px;font-weight:700;color:var(--sub)">3.7억</span><span style="font-size:12px;color:var(--sub)">예약 매출 (수수료+좌석선구매)</span></div>
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px">쿠폰 비용 차감 후</div>
+      <div style="height:1px;background:var(--line);margin:10px 0"></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:32px;font-weight:800;color:var(--green)">5.4억</span><span style="font-size:12px;font-weight:700;color:var(--green)">공헌이익 (58.8%)</span></div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>3 / 17</span></div>
+</template>
+
+<!-- s3: 왜 전환이 불가피한가 (REVISED) -->
+<template id="s3">
+<div class="s-head"><h2>왜 전환이 불가피한가</h2><p>사업 구조의 한계와 새로운 방향</p></div>
+<div class="s-body">
+  <div class="topline">현재 구조를 유지하면서 패치하는 것은 비용만 늘릴 뿐 — 새 구조로 통합해야 합니다</div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">01 — 수익 구조의 한계</div>
+      <h3 style="font-size:14px">커머스는 매출을 늘려도 수익이 나지 않는다</h3>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>커머스 13.4억 매출 → 공헌이익 291만(0.2%)</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>매출원가 79.8% + 물류 9% + 광고 11%</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>시즌 편중 (9월 2.7억, 12월 0.49억)</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>재고 6.7억 — 캐시플로 압박</div>
+    </div>
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:4px">02 — 새로운 통합 구조가 답</div>
+      <h3 style="font-size:14px">예약 웹 중심으로 통합하고 앱은 새로 만든다</h3>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>예약 웹만으로도 서비스가 돌아갈 수 있는 구조로 통합</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>기존 서비스는 더 이상 유지하지 않는 방향</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>웹을 새로 통합 구성하므로 앱도 처음부터 리빌딩</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>741척 등록 선박 광고 인벤토리 즉시 활용 가능</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:4px">03 — 시장 기회, 지금이 타이밍</div>
+      <h3 style="font-size:14px">Q2 투자 → Q3 광고 매출로 연결해야</h3>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>MAU 89K 성장세이나 수익 전환 부재</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>2분기 예약 마케팅 8억 투자 확정</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>광고 수익 모델을 Q3에 바로 연결해야</div>
+    </div>
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:4px">04 — 기대 효과</div>
+      <h3 style="font-size:14px">수익이 나는 구조로의 전환</h3>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>예약+광고 공헌이익률 58.8% (vs 커머스 0.2%)</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>재고 리스크 제로 — 서비스만으로 수익</div>
+      <div class="point" style="font-size:14px"><span class="mark">·</span>하나의 코드로 웹+앱 동시 운영</div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>4 / 17</span></div>
+</template>
+
+<!-- s4: 커머스 vs 예약 수익구조 다이어그램 (NEW) -->
+<template id="s4">
+<div class="s-head"><h2>수익 구조가 근본적으로 다르다</h2><p>커머스(사입 모델) vs 예약(서비스 모델) — 구조 비교</p></div>
+<div class="s-body">
+  <div class="topline">예약은 사입하지 않고 서비스만으로 매출과 수익이 발생한다</div>
+  <div class="grid2" style="gap:40px">
+    <!-- Commerce flow -->
+    <div>
+      <div style="text-align:center;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:12px">커머스 — 사입 모델</div>
+      <div class="flow-box" style="background:var(--bg);border:1px solid var(--line);margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">연초 상품 사입</div>
+        <div style="font-size:11px;color:var(--sub)">재고 6.7억 투입 · 매출원가 79.8%</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="background:var(--bg);border:1px solid var(--line);margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">연간 판매 — 시즌 편중</div>
+        <div style="font-size:11px;color:var(--sub)">매출 13.4억 · 성수기 집중 구조</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="background:var(--bg);border:1px solid var(--line);margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">물류 + 광고비 지출</div>
+        <div style="font-size:11px;color:var(--sub)">물류 1.2억 + 광고 1.5억 = 2.7억</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="background:var(--bg);border:2px solid var(--red)">
+        <div style="font-size:18px;font-weight:800;color:var(--red)">공헌이익 291만 (0.2%)</div>
+        <div style="font-size:11px;color:var(--sub)">13.4억 매출에도 수익 거의 없음</div>
+      </div>
+    </div>
+    <!-- Reservation flow -->
+    <div>
+      <div style="text-align:center;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:12px">예약 — 서비스 모델</div>
+      <div class="flow-box" style="background:var(--bg);border:1px solid var(--line);margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">사입 없음 · 재고 리스크 0원</div>
+        <div style="font-size:11px;color:var(--sub)">서비스 제공만으로 매출 발생</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="background:var(--bg);border:1px solid var(--line);margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">실시간 예약 건수 최대화</div>
+        <div style="font-size:11px;color:var(--sub)">수수료 3% + 좌석 선구매 수익</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="background:var(--bg);border:1px solid var(--line);margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">트래픽 → 광고 수익으로 연결</div>
+        <div style="font-size:11px;color:var(--sub)">741척 선박 = 광고 인벤토리</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box" style="background:var(--bg);border:2px solid var(--green)">
+        <div style="font-size:18px;font-weight:800;color:var(--green)">공헌이익 5.4억 (58.8%)</div>
+        <div style="font-size:11px;color:var(--sub)">광고 5.4억이 핵심 수익원</div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:20px;padding:14px 24px;background:var(--ink);border-radius:6px;display:flex;justify-content:center;gap:40px">
+    <span style="font-size:13px;color:#fff">커머스: 사입 → 판매 → 비용 → <span style="color:#fca5a5;font-weight:700">이익 0.2%</span></span>
+    <span style="font-size:13px;color:#fff">예약: 서비스 → 트래픽 → 광고 → <span style="color:#6ee7b7;font-weight:700">이익 58.8%</span></span>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>5 / 17</span></div>
+</template>
+
+<!-- s5: 얼라이언스 매출구조 -->
+<template id="s5">
+<div class="s-head"><h2>얼라이언스 사업팀 — 예약+광고 매출 구조</h2><p>2026 사업계획 기준 · 월별 목표 매출</p></div>
+<div class="s-body">
+  <div class="topline">광고 매출이 7월부터 시작하여 전체 매출의 59%를 차지 — 광고가 핵심 수익원</div>
+  <table>
+    <tr><th>구분</th><th>연간 합계</th><th>4월</th><th>5월</th><th>6월</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th></tr>
+    <tr><td class="em">총 GMV</td><td class="blu">26.4억</td><td>0.29억</td><td>1.06억</td><td>1.96억</td><td>3.02억</td><td>3.05억</td><td>6.59억</td><td>6.53억</td><td>2.36억</td></tr>
+    <tr><td class="em">판매 건</td><td class="em">15,810건</td><td>250</td><td>800</td><td>1,400</td><td>1,400</td><td>1,400</td><td>4,200</td><td>4,200</td><td>1,200</td></tr>
+    <tr><td class="org">광고 매출</td><td class="org">5.4억</td><td>-</td><td>-</td><td>-</td><td class="org">1.17억</td><td class="org">1.20억</td><td class="org">1.05억</td><td class="org">0.99억</td><td class="org">0.78억</td></tr>
+    <tr><td>예약 수수료(3%)</td><td class="em">5,338만</td><td>87만</td><td>304만</td><td>551만</td><td>500만</td><td>518만</td><td>1,441만</td><td>1,290만</td><td>282만</td></tr>
+    <tr><td>선구매 좌석</td><td class="em">3.21억</td><td>-</td><td>0.04억</td><td>0.13억</td><td>0.18억</td><td>0.12억</td><td>0.74억</td><td>1.25억</td><td>0.64억</td></tr>
+    <tr><td class="em">총 매출</td><td class="grn">9.15억</td><td>-</td><td>0.07억</td><td>0.18억</td><td class="grn">1.40억</td><td class="grn">1.37억</td><td class="grn">1.94억</td><td class="grn">2.36억</td><td class="grn">1.45억</td></tr>
+    <tr><td class="em">공헌이익</td><td class="grn">5.38억</td><td>-</td><td>-</td><td>-</td><td class="grn">1.17억</td><td class="grn">1.19억</td><td class="grn">1.04억</td><td class="grn">1.00억</td><td class="grn">0.79억</td></tr>
+  </table>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>6 / 17</span></div>
+</template>
+
+<!-- s6: 플랫폼 커머스 매출구조 -->
+<template id="s6">
+<div class="s-head"><h2>플랫폼사업팀 — 커머스 매출 구조</h2><p>2026 사업계획(7차수정) 기준</p></div>
+<div class="s-body">
+  <div class="topline">매출이익 20.2% 중 물류(9%)+광고(11%)가 전부 흡수 — 매출을 늘려도 수익이 나지 않는 구조</div>
+  <table>
+    <tr><th style="width:40%">구분</th><th style="width:30%">연간 합계</th><th>비율</th></tr>
+    <tr><td class="em">매출 목표(-VAT)</td><td class="em">13.42억</td><td>100%</td></tr>
+    <tr><td>&nbsp;&nbsp;자사몰(샵바이)</td><td>4.13억</td><td>30.7%</td></tr>
+    <tr><td>&nbsp;&nbsp;스마트스토어</td><td>9.12억</td><td>67.9%</td></tr>
+    <tr><td>&nbsp;&nbsp;외부 플랫폼</td><td>0.18억</td><td>1.3%</td></tr>
+    <tr><td>매출원가</td><td class="red">10.70억</td><td class="red">79.8%</td></tr>
+    <tr><td class="em">매출이익(GP)</td><td class="em">2.71억</td><td class="em">20.2%</td></tr>
+    <tr><td>물류비(매출의 9%)</td><td class="red">1.21억</td><td>9.0%</td></tr>
+    <tr><td>광고선전비(매출의 11%)</td><td class="red">1.48억</td><td>11.0%</td></tr>
+    <tr><td class="em">공헌이익</td><td class="red">291만원</td><td class="red">0.2%</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card" style="background:var(--bg);padding:16px;border:1px solid var(--line)">
+      <h3 style="color:var(--red);font-size:12px">구조적 문제</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.55">매출이익 20.2% 중 물류(9%) + 광고(11%)가 전부 흡수. 매출을 2배로 늘려도 공헌이익은 거의 변하지 않는 구조.</div>
+    </div>
+    <div class="card" style="background:var(--bg);padding:16px;border:1px solid var(--line)">
+      <h3 style="color:var(--red);font-size:12px">캐시플로 리스크</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.55">기초재고 + 매입 합계 12.0억 투입 필요. 시즌 편중(7~9월 집중)으로 연초~상반기 현금흐름 압박.</div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>7 / 17</span></div>
+</template>
+
+<!-- s7: 회사 현황 및 투자 방향 (NEW) -->
+<template id="s7">
+<div class="s-head"><h2>회사 현황과 투자 방향</h2><p>2026년 4월 기준</p></div>
+<div class="s-body">
+  <div class="topline">잔여 자금 26억 중 8억을 2분기 예약 마케팅에 집중 투자하여, 3분기 광고 매출을 만든다</div>
+  <div class="grid4" style="margin-bottom:16px">
+    <div style="text-align:center;padding:20px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div class="metric"><div class="val" style="color:var(--ink);font-size:32px">26억</div><div class="lbl" style="font-size:12px;margin-top:4px">현재 잔여 자금</div></div>
+    </div>
+    <div style="text-align:center;padding:20px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div class="metric"><div class="val" style="color:var(--red);font-size:32px">월 2억</div><div class="lbl" style="font-size:12px;margin-top:4px">전사 인건비</div></div>
+    </div>
+    <div style="text-align:center;padding:20px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div class="metric"><div class="val" style="color:var(--ink);font-size:32px">8억</div><div class="lbl" style="font-size:12px;margin-top:4px">Q2 예약 마케팅 투자</div></div>
+    </div>
+    <div style="text-align:center;padding:20px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div class="metric"><div class="val" style="color:var(--green);font-size:32px">5.4억</div><div class="lbl" style="font-size:12px;margin-top:4px">Q3~ 광고 매출 목표</div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card" style="background:var(--bg);padding:18px;border:1px solid var(--line)">
+      <h3 style="color:var(--ink);font-size:13px">Q2: 집중 투자기</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.65">
+        잔여 자금이 줄어들기 전에 예약 서비스의 트래픽과 거래를 극대화해야 합니다. 2분기에 예약에만 8억을 홍보·마케팅에 집중 투자하여 예약 건수와 MAU를 끌어올립니다.
+      </div>
+      <div style="margin-top:10px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--ink);border-radius:0 4px 4px 0;font-size:11px;color:var(--ink);font-weight:600">목표: 예약 거래 건수 극대화 + 선박 등록 확대</div>
+    </div>
+    <div class="card" style="background:var(--bg);padding:18px;border:1px solid var(--line)">
+      <h3 style="color:var(--ink);font-size:13px">Q3: 광고 수익 전환기</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.65">
+        Q2에 확보한 트래픽과 741척 등록 선박을 기반으로 7월부터 예약 광고를 론칭합니다. 월 1억 이상 광고 매출을 시작하여 하반기 5.4억의 수익 구조를 확보합니다.
+      </div>
+      <div style="margin-top:10px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--green);border-radius:0 4px 4px 0;font-size:11px;color:var(--green);font-weight:600">목표: 광고 매출 월 1억+ 달성</div>
+    </div>
+    <div class="card" style="background:var(--bg);padding:18px;border:1px solid var(--line)">
+      <h3 style="color:var(--ink);font-size:13px">Q3: 최소화 서비스 완성</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.65">
+        예약+포인트맵 통합 웹 서비스와 새로운 앱을 Q3 내에 완성합니다. 통합 서비스로 전환함으로써 유지비를 줄이고 광고 수익에 집중할 수 있는 기술 기반을 확보합니다.
+      </div>
+      <div style="margin-top:10px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--blue);border-radius:0 4px 4px 0;font-size:11px;color:var(--blue);font-weight:600">목표: 9월 말 통합 서비스 + 새 앱 런칭</div>
+    </div>
+  </div>
+  <div style="margin-top:12px;padding:10px 20px;background:var(--ink);border-radius:6px;text-align:center">
+    <span style="font-size:12px;color:#fff">인건비 월 2억 × 13개월 = 26억 → </span>
+    <span style="font-size:12px;font-weight:700;color:#fbbf24">올해 안에 수익 구조를 만들지 못하면 자금이 소진됩니다</span>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>8 / 17</span></div>
+</template>
+
+<!-- s8: 서비스별 지표 비교 -->
+<template id="s8">
+<div class="s-head"><h2>지표가 증명하는 서비스</h2><p>검색 유입: 최근 30일 네이버 서치어드바이저(PC+Mobile) · 커뮤니티: 2025 GA 기준</p></div>
+<div class="s-body">
+  <div class="topline">지표로 검증된 예약과 포인트맵만 가져간다</div>
+  <table style="font-size:13px">
+    <tr>
+      <th style="width:18%"></th>
+      <th style="width:20%;color:var(--blue)">예약 웹</th>
+      <th style="width:22%;color:var(--green)">포인트맵</th>
+      <th style="width:20%">커뮤니티</th>
+      <th style="width:20%;color:var(--red)">쇼핑몰 커머스</th>
+    </tr>
+    <tr>
+      <td class="em">웹 클릭</td>
+      <td class="blu" style="font-size:16px">3,200</td>
+      <td class="grn" style="font-size:16px;font-weight:800">7,400</td>
+      <td>-</td>
+      <td class="red" style="font-size:16px">260</td>
+    </tr>
+    <tr>
+      <td class="em">웹 노출</td>
+      <td class="blu">14.4만</td>
+      <td class="grn">13.0만</td>
+      <td>-</td>
+      <td>1.4만</td>
+    </tr>
+    <tr>
+      <td class="em">CTR</td>
+      <td class="blu">2.2%</td>
+      <td class="grn" style="font-size:14px;font-weight:800">5.7%</td>
+      <td>-</td>
+      <td class="red">1.8%</td>
+    </tr>
+    <tr>
+      <td class="em">전월 대비 클릭</td>
+      <td class="grn">+21%</td>
+      <td class="grn" style="font-weight:800">+49.6%</td>
+      <td>-</td>
+      <td class="red">-46.5%</td>
+    </tr>
+    <tr>
+      <td class="em">광고 여부</td>
+      <td>유료 마케팅</td>
+      <td class="grn" style="font-weight:700">광고 없음</td>
+      <td>없음</td>
+      <td>유료 광고</td>
+    </tr>
+    <tr><td colspan="5" style="border:none;padding:4px"></td></tr>
+    <tr>
+      <td class="em">게시글/조회</td>
+      <td>-</td>
+      <td>-</td>
+      <td>조회 846건/월</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td class="em">활동 추이</td>
+      <td>-</td>
+      <td>-</td>
+      <td class="red">댓글 -89% (269→29)</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td class="em">체류시간</td>
+      <td>-</td>
+      <td>-</td>
+      <td class="red">19.7초 (피크 대비 -33%)</td>
+      <td>-</td>
+    </tr>
+  </table>
+  <div style="margin-top:12px;padding:12px 20px;background:var(--ink);border-radius:6px;display:flex;justify-content:center;gap:32px">
+    <span style="font-size:12px;color:#fff"><span style="color:#93c5fd;font-weight:700">예약</span> 클릭 성장 +21%</span>
+    <span style="font-size:12px;color:#fff"><span style="color:#6ee7b7;font-weight:700">포인트맵</span> 광고 없이 CTR 5.7%</span>
+    <span style="font-size:12px;color:#fff"><span style="color:var(--dim)">커뮤니티</span> 활동 -89% 감소</span>
+    <span style="font-size:12px;color:#fff"><span style="color:#fca5a5;font-weight:700">커머스</span> 광고해도 클릭 -46.5%</span>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>9 / 17</span></div>
+</template>
+
+<!-- s9: Before vs After -->
+<template id="s9">
+<div class="s-head"><h2>Before vs After</h2><p>핵심에 집중하는 서비스로 전환</p></div>
+<div class="s-body">
+  <div class="topline">수익이 나지 않는 사업에 리소스를 분산하는 것은 회사의 생존을 위협한다</div>
+  <div class="grid2">
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <h3 style="color:var(--ink);font-size:18px;margin-bottom:16px">Before (현재)</h3>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--dim)">-</span>예약+쇼핑+커뮤니티+중고장터+포인트맵 동시 운영</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--dim)">-</span>커머스 13.4억 매출 → 공헌이익 291만 (0.2%)</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--dim)">-</span>커머스 광고해도 클릭 260개, 하락 추세</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--dim)">-</span>커뮤니티 활동 -89% 감소, 체류시간 -33%</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--dim)">-</span>모든 기능을 얇게 → 핵심 가치 불명확</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--dim)">-</span>재고 6.7억 캐시플로 압박 + 시즌 편중</div>
+    </div>
+    <div class="card" style="background:var(--bg);border:1px solid var(--line)">
+      <h3 style="color:var(--ink);font-size:18px;margin-bottom:16px">After (최소화 서비스)</h3>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--green)">+</span>예약 + 포인트맵에 핵심 집중</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--green)">+</span>예약+광고 9.1억 매출 → 공헌이익 5.4억 (58.8%)</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--green)">+</span>포인트맵 광고 없이 클릭 7.4천, CTR 5.7%</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--green)">+</span>광고 매출 5.4억 — 핵심 수익원 신설</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--green)">+</span>통합 웹서비스 + 새 앱(로그인/푸쉬만 네이티브)</div>
+      <div class="point" style="font-size:14px;margin-bottom:10px;line-height:1.6"><span class="mark" style="color:var(--green)">+</span>사입 제로 — 서비스만으로 수익 발생</div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>10 / 17</span></div>
+</template>
+
+<!-- s10: 웹+앱 전략 -->
+<template id="s10">
+<div class="s-head"><h2>왜 기존 앱을 못 쓰고, 왜 새 앱이 필요한가</h2><p>기존 앱의 구조적 한계 → 새 앱 리빌딩의 필연성</p></div>
+<div class="s-body">
+  <div class="topline">기존 앱은 구조적으로 웹 전환이 어렵다 — 새로 만드는 것이 더 빠르고 안전하다</div>
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card" style="background:var(--bg);padding:20px;border:1px solid var(--line)">
+      <h3 style="color:var(--red);font-size:13px;margin-bottom:10px">기존 앱을 가져갈 수 없는 이유</h3>
+      <div class="point" style="margin:0 0 8px;line-height:1.55"><span class="mark" style="color:var(--red)">1.</span>하단탭이 네이티브에 붙어 있음 — 웹으로 전환하려면 앱 전체 구조를 뜯어야 하고, 오래 걸린다는 개발팀 판단.</div>
+      <div class="point" style="margin:0 0 8px;line-height:1.55"><span class="mark" style="color:var(--red)">2.</span>커머스/커뮤니티/중고장터 등 더 이상 쓰지 않을 기능이 모두 포함되어 있어 걷어내는 것 자체가 큰 작업.</div>
+      <div class="point" style="margin:0 0 8px;line-height:1.55"><span class="mark" style="color:var(--red)">3.</span>기존 구조 위에서 예약 중심으로 바꾸면 의존성 충돌과 사이드이펙트 리스크.</div>
+      <div class="point" style="margin:0;line-height:1.55"><span class="mark" style="color:var(--red)">4.</span>결론: 고치는 것보다 새로 만드는 것이 더 빠르고, 더 안전하다.</div>
+    </div>
+    <div class="card" style="background:var(--bg);padding:20px;border:1px solid var(--line)">
+      <h3 style="color:var(--ink);font-size:13px;margin-bottom:10px">그래도 앱이 필요한 이유</h3>
+      <div class="point" style="margin:0 0 8px;line-height:1.55"><span class="mark" style="color:var(--ink)">1.</span>푸쉬 알림 — 재예약과 이탈 방어의 핵심. 웹 푸쉬는 iOS에서 제한적.</div>
+      <div class="point" style="margin:0 0 8px;line-height:1.55"><span class="mark" style="color:var(--ink)">2.</span>앱 설치 유저 LTV가 웹 유저 대비 3~5배 높음.</div>
+      <div class="point" style="margin:0 0 8px;line-height:1.55"><span class="mark" style="color:var(--ink)">3.</span>낚시는 현장 중심 — 오프라인 접근성 결정적.</div>
+      <div class="point" style="margin:0;line-height:1.55"><span class="mark" style="color:var(--ink)">4.</span>앱스토어 존재감 — 검색 유입과 브랜드 신뢰.</div>
+    </div>
+  </div>
+  <div style="padding:14px 20px;background:var(--ink);border-radius:6px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">새 앱의 구조: 극단적으로 가볍게</div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,.1);border-radius:6px">
+        <div style="font-size:12px;font-weight:700;color:#fff">네이티브</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:2px">로그인 + 푸쉬만</div>
+      </div>
+      <div style="font-size:16px;color:#6b7280">+</div>
+      <div style="flex:2;text-align:center;padding:10px;background:rgba(255,255,255,.1);border-radius:6px;border:1px solid rgba(255,255,255,.2)">
+        <div style="font-size:12px;font-weight:700;color:#fff">웹뷰 (나머지 전부)</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:2px">예약 · 포인트맵 · 검색 · 상세 · 결제 · 광고</div>
+      </div>
+      <div style="font-size:16px;color:#6b7280">→</div>
+      <div style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,.1);border-radius:6px">
+        <div style="font-size:12px;font-weight:700;color:#6ee7b7">웹 배포만으로</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:2px">서비스 즉시 업데이트</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card" style="background:var(--bg);padding:14px;border:1px solid var(--line)">
+      <h3 style="font-size:13px;margin-bottom:4px">배포 리스크 제거</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.5">웹 배포만으로 업데이트. 앱스토어 심사 대기 없이 즉시 반영.</div>
+    </div>
+    <div class="card" style="background:var(--bg);padding:14px;border:1px solid var(--line)">
+      <h3 style="font-size:13px;margin-bottom:4px">유지보수 비용 절감</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.5">네이티브 영역이 로그인+푸쉬뿐이라 앱 유지보수가 극적으로 줄어듦.</div>
+    </div>
+    <div class="card" style="background:var(--bg);padding:14px;border:1px solid var(--line)">
+      <h3 style="font-size:13px;margin-bottom:4px">개발력 집중 재배치</h3>
+      <div style="font-size:12px;color:var(--sub);line-height:1.5">절약된 인력을 광고, 검색, 전환율 등 수익 기여 영역에 투입.</div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>11 / 17</span></div>
+</template>
+
+<!-- s11: RN → Flutter -->
+<template id="s11">
+<div class="s-head"><h2>React Native → Flutter</h2><p>새 앱을 만든다면, 왜 Flutter인가</p></div>
+<div class="s-body">
+  <table>
+    <tr><th>비교 항목</th><th>React Native</th><th>Flutter</th></tr>
+    <tr><td class="em">시장점유율 (2026)</td><td>35%</td><td class="grn">46% (1위)</td></tr>
+    <tr><td class="em">렌더링 엔진</td><td>JS Bridge 기반 (60fps)</td><td class="grn">Impeller 자체 엔진 (120fps)</td></tr>
+    <tr><td class="em">웹 지원</td><td class="red">별도 개발 필요</td><td class="grn">Flutter Web — 단일 코드</td></tr>
+    <tr><td class="em">핫 리로드</td><td>1~2분 (Hermes)</td><td class="grn">0.4~0.8초 (Dart VM)</td></tr>
+    <tr><td class="em">지원 플랫폼</td><td>iOS / Android</td><td class="grn">iOS / Android / Web / Desktop / Embedded</td></tr>
+    <tr><td class="em">UI 일관성</td><td class="red">플랫폼별 네이티브 위젯 의존</td><td class="grn">자체 렌더링 — 완벽히 동일한 UI</td></tr>
+    <tr><td class="em">DevTools</td><td>Chrome DevTools 의존</td><td class="grn">전용 DevTools + Widget Inspector</td></tr>
+    <tr><td class="em">Null Safety</td><td class="red">JS 특성상 런타임 에러 잦음</td><td class="grn">Sound Null Safety (컴파일 타임 보장)</td></tr>
+    <tr><td class="em">앱 크기</td><td>~12MB (기본)</td><td class="grn">~5MB (트리쉐이킹)</td></tr>
+  </table>
+  <div style="margin-top:12px;padding:14px 20px;background:var(--ink);border-radius:6px;text-align:center">
+    <span style="font-size:14px;font-weight:700;color:#fff">웹 서비스를 만들면 앱이 따라옵니다 — Flutter는 하나의 코드로 웹과 앱을 동시에 커버합니다</span>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>12 / 17</span></div>
+</template>
+
+<!-- s12: 통합 로드맵 -->
+<template id="s12">
+<div class="s-head"><h2>통합 로드맵</h2><p>Q2 선행과제 + 사전작업 → Q3 본격 착수 → Q3 내 완성</p></div>
+<div class="s-body">
+  <div style="padding:16px 24px;background:var(--ink);border-radius:8px;margin-bottom:16px">
+    <div style="font-size:17px;font-weight:800;color:#fff;line-height:1.6;text-align:center">
+      4~6월: 선주 모바일 상품관리 / 광고 개발 / 자잘한 개선 / 예약+포인트맵 통합을 위한 사전작업을 진행한다.<br>
+      7월에 본격적으로 착수해서 3분기 안에 서비스 최소화 버전을 완성한다.
+    </div>
+  </div>
+  <div class="grid3" style="margin-bottom:8px">
+    <div class="card" style="padding:0;border:1px solid var(--line);overflow:hidden;border-radius:8px">
+      <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;gap:8px"><span style="color:#fff;font-weight:700;font-size:18px">Q2</span><span style="color:#fff;opacity:.7;font-size:13px">(4~6월)</span></div>
+      <div style="padding:16px"><div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px">선행과제 + 사전작업</div>
+        <div class="point"><span class="mark" style="color:var(--blue)">·</span>예약 검색 노출/정렬 개선</div>
+        <div class="point"><span class="mark" style="color:var(--blue)">·</span>선박상세 전환 최적화</div>
+        <div class="point"><span class="mark" style="color:var(--blue)">·</span>선주 모바일 상품관리</div>
+        <div class="point"><span class="mark" style="color:var(--orange)">·</span><span style="color:var(--orange);font-weight:600">예약 광고 개발완료 (7월 론칭)</span></div>
+        <div class="point"><span class="mark" style="color:var(--blue)">·</span>예약+포인트맵 웹 통합 사전작업(짬짬이)</div>
+        <div class="point"><span class="mark" style="color:var(--blue)">·</span>7월 예약웹 이관(로그인/푸쉬 등) 사전작업</div>
+        <div class="point"><span class="mark" style="color:var(--blue)">·</span>통합 웹 전환 시 필요 작업 리스트업(개발팀)</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;border:1px solid var(--line);overflow:hidden;border-radius:8px">
+      <div style="background:var(--orange);padding:12px 16px;display:flex;align-items:center;gap:8px"><span style="color:#fff;font-weight:700;font-size:18px">Q3</span><span style="color:#fff;opacity:.7;font-size:13px">(7~9월)</span></div>
+      <div style="padding:16px"><div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:8px">본격 착수 + 광고 론칭</div>
+        <div class="point"><span class="mark" style="color:var(--orange)">·</span>새앱 프로젝트 셋팅</div>
+        <div class="point"><span class="mark" style="color:var(--orange)">·</span>예약+포인트맵 웹 통합 본격 착수 + 개선건 반영</div>
+        <div class="point"><span class="mark" style="color:var(--orange)">·</span><span style="color:var(--orange);font-weight:600">예약 광고 론칭 (7월)</span></div>
+        <div class="point"><span class="mark" style="color:var(--orange)">·</span>로그인/푸쉬 예약웹으로 이관</div>
+        <div class="point"><span class="mark" style="color:var(--orange)">·</span>서비스 최소화 버전 완성</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;border:1px solid var(--line);overflow:hidden;border-radius:8px">
+      <div style="background:var(--green);padding:12px 16px;display:flex;align-items:center;gap:8px"><span style="color:#fff;font-weight:700;font-size:18px">Q4</span><span style="color:#fff;opacity:.7;font-size:13px">(10~11월)</span></div>
+      <div style="padding:16px"><div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px">새 앱 패킹 + 론칭</div>
+        <div class="point"><span class="mark" style="color:var(--green)">·</span>Flutter 앱 패킹 (로그인+푸쉬 네이티브)</div>
+        <div class="point"><span class="mark" style="color:var(--green)">·</span>QA / 성능 최적화</div>
+        <div class="point"><span class="mark" style="color:var(--green)">·</span>앱스토어 iOS/Android 출시</div>
+        <div class="point"><span class="mark" style="color:var(--green)">·</span>데이터 기반 개선</div>
+      </div>
+    </div>
+  </div>
+  <div class="note">Q2 선행과제와 사전작업은 비용이 아니라 자산. 검색 로직, 상세 UX, 선주 상품관리 — 모두 통합 웹에 그대로 이식됩니다.</div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>13 / 17</span></div>
+</template>
+
+<!-- s13: Q2 선행과제 -->
+<template id="s13">
+<div class="s-head"><h2>Q2 필수 선행과제</h2><p>TIER별 우선순위 · 최소화 서비스와의 연결</p></div>
+<div class="s-body">
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:28%">안건</th><th style="width:10%">TIER</th><th style="width:14%">목표</th><th>최소화서비스 연결</th></tr>
+    <tr><td class="em">01</td><td class="em">예약 검색 노출/정렬 개선</td><td class="red">T1</td><td>5월중순</td><td>백엔드 API 그대로 → 통합 웹 UI만 새로</td></tr>
+    <tr><td class="em">02</td><td class="em">선박상세 전환 최적화</td><td class="red">T1</td><td>5월중순</td><td>검증된 UX 설계를 통합 웹으로 이식</td></tr>
+    <tr><td class="em">03</td><td class="em">선주 모바일 상품관리</td><td class="org">T2</td><td>6월</td><td>공급 인프라 그 자체</td></tr>
+    <tr><td class="org">04</td><td class="org" style="font-weight:700">예약 광고 개발완료</td><td class="org">T1</td><td class="org">6월말</td><td class="org">7월 론칭 → 5.4억 수익원 확보</td></tr>
+    <tr><td>05</td><td>예약+포인트맵 웹 통합 사전작업</td><td class="blu">사전</td><td>4~6월</td><td>7월 본격 착수를 위한 설계/구조잡기</td></tr>
+    <tr><td>06</td><td>예약웹 이관 사전작업 (로그인/푸쉬)</td><td class="blu">사전</td><td>4~6월</td><td>7월 예약웹으로 서비스 이관 준비</td></tr>
+    <tr><td>07</td><td>통합 웹 전환 시 필요 작업 리스트업</td><td class="blu">사전</td><td>4~5월</td><td>개발팀 자체 정리 → 7월 착수 범위 확정</td></tr>
+  </table>
+  <div class="note">모든 선행과제는 Q3 통합 웹서비스에 그대로 이식됩니다. Q2 결과물 = Q3 자산. 푸쉬는 새 앱 패킹 시점에 도입합니다.</div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>14 / 17</span></div>
+</template>
+
+<!-- s14: 프로젝트 타임라인 -->
+<template id="s14">
+<div class="s-head"><h2>프로젝트 타임라인</h2><p>2026년 4월~11월</p></div>
+<div class="s-body">
+  <div id="gantt-container"></div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>15 / 17</span></div>
+</template>
+
+<!-- s15: 예약 광고 수익 모델 -->
+<template id="s15">
+<div class="s-head"><h2>예약 광고 수익 모델</h2><p>예약 사업의 핵심 — 이것이 전략의 중심입니다</p></div>
+<div class="s-body">
+  <div class="topline">광고 매출 5.4억이 전체 매출의 59%, 공헌이익의 핵심 — 예약 건수가 곧 광고 인벤토리</div>
+  <div class="grid2" style="margin-bottom:16px;gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--ink)">월별 광고 매출 목표</div>
+        <table>
+          <tr><th>월</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th><th style="background:var(--ink);color:#fff">합계</th></tr>
+          <tr><td class="em">광고</td><td class="org">1.17억</td><td class="org">1.20억</td><td class="org">1.05억</td><td class="org">0.99억</td><td class="org">0.78억</td><td class="org">0.21억</td><td class="org" style="background:#fff7ed;font-size:14px">5.4억</td></tr>
+        </table>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--ink)">수수료 vs 광고 — 수익 구조 비교</div>
+        <div style="display:flex;align-items:stretch;gap:8px;margin-bottom:0">
+          <div style="flex:1;text-align:center;padding:10px 6px;background:var(--bg);border-radius:6px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center">
+            <div style="font-size:11px;color:var(--dim)">예약 수수료(3%)</div>
+            <div style="font-size:22px;font-weight:800;color:var(--sub)">0.5억</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:2px">전체 매출의 5%</div>
+          </div>
+          <div style="font-size:16px;color:var(--dim);font-weight:700;display:flex;align-items:center">vs</div>
+          <div style="flex:1;text-align:center;padding:10px 6px;background:var(--bg);border-radius:6px;border:2px solid var(--green);display:flex;flex-direction:column;justify-content:center">
+            <div style="font-size:11px;color:var(--green)">광고 매출</div>
+            <div style="font-size:22px;font-weight:800;color:var(--green)">5.4억</div>
+            <div style="font-size:10px;color:var(--green);margin-top:2px">전체 매출의 59%</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--ink)">성장 플라이휠</div>
+        <div style="display:flex;align-items:center;gap:0">
+          <div style="flex:1;text-align:center;padding:10px 4px;background:var(--bg);border-radius:6px;border:1px solid var(--line);font-size:10px;font-weight:700;color:var(--ink);line-height:1.3">Q2 마케팅<br>8억 투자</div>
+          <div style="font-size:14px;color:var(--dim)">→</div>
+          <div style="flex:1;text-align:center;padding:10px 4px;background:var(--bg);border-radius:6px;border:1px solid var(--line);font-size:10px;font-weight:700;color:var(--ink);line-height:1.3">예약 트래픽<br>극대화</div>
+          <div style="font-size:14px;color:var(--dim)">→</div>
+          <div style="flex:1;text-align:center;padding:10px 4px;background:var(--bg);border-radius:6px;border:1px solid var(--line);font-size:10px;font-weight:700;color:var(--ink);line-height:1.3">741척<br>광고 인벤토리</div>
+          <div style="font-size:14px;color:var(--dim)">→</div>
+          <div style="flex:1;text-align:center;padding:10px 4px;background:var(--bg);border-radius:6px;border:2px solid var(--green);font-size:10px;font-weight:800;color:var(--green);line-height:1.3">광고 수익<br>월 1억+</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:0;color:var(--ink)">광고 상품 라인업</div>
+      <div class="card" style="background:var(--bg);border:1px solid var(--line);padding:12px 14px;margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:12px;margin-bottom:3px">검색 상위 노출</h3><span style="font-size:11px;font-weight:700;color:var(--sub)">CPC 500원~ / 월정액 10만원~</span></div>
+        <div style="font-size:11px;color:var(--sub);line-height:1.4">예약 검색 결과 상단에 광고 선박 노출. 선주 입장에서 가장 직접적인 예약 전환 수단.</div>
+      </div>
+      <div class="card" style="background:var(--bg);border:1px solid var(--line);padding:12px 14px;margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:12px;margin-bottom:3px">프리미엄 리스팅</h3><span style="font-size:11px;font-weight:700;color:var(--sub)">월 15만원~</span></div>
+        <div style="font-size:11px;color:var(--sub);line-height:1.4">선박상세 강조 뱃지, 추천 상단 배치. 브랜딩과 전환율 동시 확보.</div>
+      </div>
+      <div class="card" style="background:var(--bg);border:1px solid var(--line);padding:12px 14px;margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:12px;margin-bottom:3px">배너 광고</h3><span style="font-size:11px;font-weight:700;color:var(--sub)">CPM 기반</span></div>
+        <div style="font-size:11px;color:var(--sub);line-height:1.4">홈/예약 목록 내 배너 슬롯. 낚시 관련 브랜드 광고주 확장 가능.</div>
+      </div>
+      <div style="padding:10px 14px;background:var(--bg);border-radius:6px;border-left:3px solid var(--ink)">
+        <div style="font-size:12px;font-weight:700;color:var(--ink)">741척 등록 선박 = 광고 인벤토리</div>
+        <div style="font-size:11px;color:var(--sub)">Q2 마케팅 8억으로 트래픽 극대화 → Q3 광고 매출 연결</div>
+      </div>
+      <div style="padding:10px 14px;background:var(--ink);border-radius:6px">
+        <div style="font-size:11px;font-weight:700;color:#fff;margin-bottom:2px">광고 = 한계비용 제로</div>
+        <div style="font-size:11px;color:#9ca3af;line-height:1.4">트래픽이 늘어도 추가 비용 없음. 예약 건수가 곧 광고 인벤토리 — 매출이 마진율 그대로 이익이 되는 구조.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="s-foot"><span>어바웃피싱 — 최소화 서비스 전략 2026</span><span>16 / 17</span></div>
+</template>
+
+<!-- s16: 9월 말 회사 모습 -->
+<template id="s16">
+<div class="end-slide">
+  <div style="font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:20px">September 2026</div>
+  <h1 style="font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-bottom:32px">9월 말, 어바웃피싱의 모습</h1>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;max-width:800px">
+    <div style="padding:20px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px">사업 구조</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px">예약 + 광고 BM 중심</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.6">커머스 사입 모델에서 벗어나 예약 수수료 + 광고 수익 모델로 전환 완료. 광고 매출 월 1억 이상 발생 중. 공헌이익률 58.8%. 사입 제로, 재고 리스크 없음.</div>
+    </div>
+    <div style="padding:20px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px">서비스 구조</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px">예약 + 포인트맵 통합 웹서비스</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.6">하나의 통합 웹서비스로 예약과 포인트맵 운영. 불필요한 기능(커뮤니티/중고장터/쇼핑몰) 정리 완료. 핵심에만 집중하는 구조.</div>
+    </div>
+    <div style="padding:20px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px">수익 현황</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px">광고 매출 5.4억 확보 진행 중</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.6">7월 론칭한 예약 광고가 Q3 동안 약 3.4억 매출 달성. Q2 마케팅 투자(8억)가 트래픽으로 전환되어 741척 광고 인벤토리 활성화.</div>
+    </div>
+    <div style="padding:20px;background:var(--bg);border-radius:8px;border:1px solid var(--line)">
+      <div style="font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px">기술 구조</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px">새로운 앱으로 재탄생</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.6">웹 배포만으로 서비스 업데이트. 새 앱은 로그인+푸쉬만 네이티브의 최소화 버전. Q4 앱스토어 출시 준비 완료. 단일 코드베이스.</div>
+    </div>
+  </div>
+  <div style="margin-top:24px;padding:12px 28px;background:var(--ink);border-radius:6px;text-align:center;max-width:800px;width:100%">
+    <span style="font-size:14px;font-weight:700;color:#fff">핵심에만 집중하는 회사, 수익이 나는 구조, 빠르게 움직이는 서비스</span>
+  </div>
+  <div style="font-size:11px;color:var(--dim);margin-top:20px">어바웃피싱 · 최소화 서비스 전략 2026 · 17 / 17</div>
+</div>
+</template>
+
+<script>
+const TOTAL=17;let cur=0;
+const stage=document.getElementById('stage');
+const dots=document.getElementById('dots');
+
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('button');
+  d.className='dot';d.onclick=()=>show(i);dots.appendChild(d);
+}
+
+for(let i=0;i<TOTAL;i++){
+  const t=document.getElementById('s'+i);
+  const s=document.createElement('div');
+  s.className='slide';s.innerHTML=t.innerHTML;
+  stage.appendChild(s);
+}
+
+function show(n){
+  cur=Math.max(0,Math.min(TOTAL-1,n));
+  document.querySelectorAll('.slide').forEach((s,i)=>{s.classList.toggle('active',i===cur)});
+  document.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('on',i===cur)});
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===TOTAL-1;
+  if(cur===14)buildGantt();
+}
+function go(d){show(cur+d)}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')go(1);
+  if(e.key==='ArrowLeft')go(-1);
+});
+
+function buildGantt(){
+  const c=document.getElementById('gantt-container');
+  if(!c||c.children.length>0)return;
+  // Month header at top
+  const mh=document.createElement('div');mh.style.cssText='display:flex;margin-bottom:6px;padding-left:250px;border-bottom:2px solid var(--ink);padding-bottom:6px';
+  ['4월','5월','6월','7월','8월','9월','10월','11월'].forEach(m=>{const s=document.createElement('div');s.style.cssText='flex:1;font-size:12px;font-weight:700;color:var(--ink);text-align:center';s.textContent=m;mh.appendChild(s)});
+  c.appendChild(mh);
+  const items=[
+    {l:'Q2: 선행과제 + 사전작업',s:0,d:3,c:'var(--blue)',b:1},
+    {l:'  검색 노출/정렬 개선',s:0,d:2,c:'var(--blue)',b:0},
+    {l:'  선박상세 전환 최적화',s:0.5,d:1.5,c:'var(--blue)',b:0},
+    {l:'  선주 모바일 상품관리',s:1,d:2,c:'var(--blue)',b:0},
+    {l:'  예약 광고 개발',s:0.5,d:2.5,c:'var(--orange)',b:0},
+    {l:'  웹 통합 사전작업 (짬짬이)',s:0,d:3,c:'#93c5fd',b:0},
+    {l:'  이관 사전작업 (로그인/푸쉬)',s:1,d:2,c:'#93c5fd',b:0},
+    {l:'  통합 웹 전환 작업 리스트업',s:0,d:1.5,c:'#93c5fd',b:0},
+    {l:'',s:0,d:0,c:'transparent',b:0},
+    {l:'Q3: 본격 착수 → 서비스 완성',s:3,d:3,c:'var(--orange)',b:1},
+    {l:'  새앱 프로젝트 셋팅',s:3,d:0.5,c:'var(--orange)',b:0},
+    {l:'  예약+포인트맵 웹 통합 본격',s:3,d:3,c:'var(--orange)',b:0},
+    {l:'  예약 광고 론칭 (7월)',s:3,d:0.5,c:'#f97316',b:0},
+    {l:'  로그인/푸쉬 이관',s:3.5,d:1.5,c:'var(--orange)',b:0},
+    {l:'  최소화 서비스 완성',s:5,d:1,c:'var(--green)',b:0},
+    {l:'',s:0,d:0,c:'transparent',b:0},
+    {l:'Q4: 새 앱 패킹 + 출시',s:6,d:2,c:'var(--green)',b:1},
+    {l:'  Flutter 앱 패킹 + 푸쉬 도입',s:6,d:1,c:'var(--green)',b:0},
+    {l:'  QA + 앱스토어 출시',s:6.5,d:1.5,c:'var(--green)',b:0},
+  ];
+  const months=['4월','5월','6월','7월','8월','9월','10월','11월'];
+  items.forEach(g=>{
+    const r=document.createElement('div');r.className='gantt-row';
+    r.innerHTML=`<div class="gantt-label ${g.b?'bold':''}">${g.l}</div><div class="gantt-track">${g.d>0?`<div class="gantt-bar" style="left:${g.s/8*100}%;width:${g.d/8*100}%;background:${g.c};opacity:.85"></div>`:''}</div>`;
+    c.appendChild(r);
+  });
+  const ml=document.createElement('div');ml.style.cssText='display:flex;margin-top:8px;padding-left:250px';
+  months.forEach(m=>{const s=document.createElement('div');s.style.cssText='flex:1;font-size:11px;color:var(--dim)';s.textContent=m;ml.appendChild(s)});
+  c.appendChild(ml);
+  const ql=document.createElement('div');ql.style.cssText='display:flex;margin-top:4px;padding-left:250px';
+  [{t:'Q2 선행+사전',c:'var(--blue)',f:3},{t:'Q3 본격착수+완성',c:'var(--orange)',f:3},{t:'Q4 앱출시',c:'var(--green)',f:2}].forEach(q=>{
+    const s=document.createElement('div');s.style.cssText=`flex:${q.f};text-align:center;font-size:11px;font-weight:700;color:${q.c}`;s.textContent=q.t;ql.appendChild(s)});
+  c.appendChild(ql);
+}
+
+show(0);
+</script>
+</body>
+</html>
